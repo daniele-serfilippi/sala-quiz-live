@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QuestionDialog } from "@/components/admin/QuestionDialog";
 import { OPTION_STYLES } from "@/components/quiz/options";
-import { apiDelete, apiGet, apiPost, apiPut, errorMessage } from "@/lib/api";
+import * as api from "@/lib/api";
+import { errorMessage } from "@/lib/api";
 import { LETTERS, type Question, type QuestionIn, type Quiz } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function QuizEditor() {
   const qc = useQueryClient();
-  const quizzes = useQuery({ queryKey: ["quizzes"], queryFn: () => apiGet<Quiz[]>("/quizzes") });
+  const quizzes = useQuery<Quiz[]>({ queryKey: ["quizzes"], queryFn: api.listQuizzes });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [title, setTitle] = useState("");
@@ -32,39 +33,39 @@ export function QuizEditor() {
   const onError = (err: unknown) => toast.error(errorMessage(err));
 
   const createQuiz = useMutation({
-    mutationFn: (t: string) => apiPost<Quiz>("/quizzes", { title: t }),
+    mutationFn: (t: string) => api.createQuiz(t),
     onSuccess: (q) => { setNewTitle(""); setSelectedId(q.id); refresh(); toast.success("Quiz creato"); },
     onError,
   });
   const renameQuiz = useMutation({
-    mutationFn: ({ id, t }: { id: string; t: string }) => apiPut<Quiz>(`/quizzes/${id}`, { title: t }),
+    mutationFn: ({ id, t }: { id: string; t: string }) => api.renameQuiz(id, t),
     onSuccess: (q) => { refresh(q); toast.success("Titolo salvato"); },
     onError,
   });
   const duplicateQuiz = useMutation({
-    mutationFn: (id: string) => apiPost<Quiz>(`/quizzes/${id}/duplicate`),
+    mutationFn: (id: string) => api.duplicateQuiz(id),
     onSuccess: (q) => { setSelectedId(q.id); refresh(); toast.success("Quiz duplicato: ora puoi modificare la copia"); },
     onError,
   });
   const deleteQuiz = useMutation({
-    mutationFn: (id: string) => apiDelete<{ ok: boolean }>(`/quizzes/${id}`),
+    mutationFn: (id: string) => api.deleteQuiz(id),
     onSuccess: () => { setSelectedId(null); refresh(); toast.success("Quiz eliminato"); },
     onError,
   });
   const saveQuestion = useMutation({
     mutationFn: ({ quizId, q, id }: { quizId: string; q: QuestionIn; id?: string }) =>
-      id ? apiPut<Quiz>(`/quizzes/${quizId}/questions/${id}`, q) : apiPost<Quiz>(`/quizzes/${quizId}/questions`, q),
+      id ? api.updateQuestion(quizId, id, q) : api.addQuestion(quizId, q),
     onSuccess: (quiz) => { refresh(quiz); setDialogOpen(false); toast.success("Domanda salvata"); },
     onError,
   });
   const deleteQuestion = useMutation({
-    mutationFn: ({ quizId, id }: { quizId: string; id: string }) => apiDelete<Quiz>(`/quizzes/${quizId}/questions/${id}`),
+    mutationFn: ({ quizId, id }: { quizId: string; id: string }) => api.deleteQuestion(quizId, id),
     onSuccess: (quiz) => { refresh(quiz); toast.success("Domanda eliminata"); },
     onError,
   });
   const moveQuestion = useMutation({
     mutationFn: ({ quizId, id, dir }: { quizId: string; id: string; dir: number }) =>
-      apiPost<Quiz>(`/quizzes/${quizId}/questions/${id}/move?direction=${dir}`),
+      api.moveQuestion(quizId, id, dir),
     onSuccess: (quiz) => refresh(quiz),
     onError,
   });

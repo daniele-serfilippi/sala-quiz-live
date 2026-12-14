@@ -1,0 +1,38 @@
+# On pull requests: database rule tests against a local Supabase, plus frontend typecheck and build.
+name: Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: yarn install --frozen-lockfile
+      - name: Typecheck and build
+        working-directory: frontend
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY: ci-placeholder
+        run: yarn typecheck && yarn build
+      - name: Start local Supabase (applies migrations)
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+      - name: Database rule tests
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | sed 's/^API_URL/export SUPABASE_URL/; s/^ANON_KEY/export SUPABASE_ANON_KEY/')"
+          node --test --test-force-exit --test-timeout=30000 tests/supabase/rules.test.mjs

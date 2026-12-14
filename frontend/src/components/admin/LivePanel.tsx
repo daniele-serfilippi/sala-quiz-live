@@ -9,9 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CountdownRing } from "@/components/quiz/Countdown";
 import { ResultsChart } from "@/components/quiz/ResultsChart";
 import { OPTION_STYLES } from "@/components/quiz/options";
-import { apiGet, apiPost, errorMessage } from "@/lib/api";
-import { SCREEN_KEY, useLiveState, useRemainingSeconds } from "@/lib/live";
-import { LETTERS, type LiveState, type Quiz } from "@/lib/types";
+import { errorMessage, liveAction, listQuizzes, type LiveAction } from "@/lib/api";
+import { SCREEN_KEY, pageUrl, useLiveState, useRemainingSeconds } from "@/lib/live";
+import { LETTERS, type Quiz } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
@@ -27,20 +27,20 @@ export function LivePanel() {
   const live = useLiveState();
   const state = live.data;
   const seconds = useRemainingSeconds(state, live.dataUpdatedAt);
-  const quizzes = useQuery({ queryKey: ["quizzes"], queryFn: () => apiGet<Quiz[]>("/quizzes") });
+  const quizzes = useQuery<Quiz[]>({ queryKey: ["quizzes"], queryFn: listQuizzes });
   const [quizId, setQuizId] = useState("");
   const [confirmEnd, setConfirmEnd] = useState(false);
 
   const act = useMutation({
-    mutationFn: ({ path, body }: { path: string; body?: unknown }) => apiPost<LiveState>(`/live/${path}`, body),
+    mutationFn: ({ path, quizId }: { path: LiveAction; quizId?: string }) => liveAction(path, quizId),
     onSuccess: (s) => {
       qc.setQueryData(SCREEN_KEY, s);
       qc.invalidateQueries({ queryKey: ["live"] });
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
-  const run = (path: string, body?: unknown, msg?: string) =>
-    act.mutate({ path, body }, { onSuccess: () => msg && toast.success(msg) });
+  const run = (path: LiveAction, body?: { quiz_id: string }, msg?: string) =>
+    act.mutate({ path, quizId: body?.quiz_id }, { onSuccess: () => msg && toast.success(msg) });
 
   const status = state?.status ?? "idle";
   const titles = Object.fromEntries((quizzes.data ?? []).map((q) => [q.id, `${q.title} (${q.questions.length} domande)`]));
@@ -82,7 +82,7 @@ export function LivePanel() {
             <li>Mostra il QR Code: i partecipanti lo inquadrano.</li>
             <li>Avvia la sessione e poi il timer per ogni domanda.</li>
           </ol>
-          <a href="/schermo" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 px-4 py-2 font-semibold transition-colors" data-testid="live-open-screen-link">
+          <a href={pageUrl("schermo")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 px-4 py-2 font-semibold transition-colors" data-testid="live-open-screen-link">
             <Tv className="h-4 w-4" /> Apri lo schermo principale
           </a>
         </div>
@@ -101,7 +101,7 @@ export function LivePanel() {
           <span className={cn("rounded-full px-3 py-1 text-xs font-bold", label.cls)} data-testid="live-status-badge">{label.text}</span>
         </div>
         <div className="flex items-center gap-2">
-          <a href="/schermo" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 transition-colors">
+          <a href={pageUrl("schermo")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 transition-colors">
             <Tv className="h-4 w-4" /> Schermo
           </a>
           <Button variant="outline" onClick={() => setConfirmEnd(true)} data-testid="admin-end-session">

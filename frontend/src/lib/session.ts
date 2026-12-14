@@ -1,17 +1,33 @@
-// Session boundary: auth is an httpOnly cookie the backend owns; the frontend's one
-// duty is wiping the react-query cache so one account's data never renders for the next.
+// Session boundary for admin accounts (Supabase Auth). Phones use anonymous sessions, which
+// never count as "signed in" for the admin area.
+import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { queryClient } from "./queryClient";
-import { apiPost } from "./api";
+import { supabase } from "./supabase";
 
-// Call after every successful login/signup.
+export type AuthState = { loading: true; session: null } | { loading: false; session: Session | null };
+
+/** The current admin session (null when signed out or when only an anonymous phone session exists). */
+export function useAdminSession(): AuthState {
+  const [state, setState] = useState<AuthState>({ loading: true, session: null });
+  useEffect(() => {
+    const pick = (s: Session | null) => (s && !s.user.is_anonymous ? s : null);
+    supabase.auth.getSession().then(({ data }) => setState({ loading: false, session: pick(data.session) }));
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setState({ loading: false, session: pick(s) }));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return state;
+}
+
+// Call after every successful login/signup: one account's cached data never renders for the next.
 export function beginSession(): void {
   queryClient.clear();
 }
 
 // Call from every sign-out control; the hard redirect resets all in-memory state.
-export async function endSession(redirectTo: string = "/login"): Promise<void> {
+export async function endSession(redirectTo: string = import.meta.env.BASE_URL): Promise<void> {
   try {
-    await apiPost("/auth/logout");
+    await supabase.auth.signOut({ scope: "local" });
   } finally {
     queryClient.clear();
     window.location.assign(redirectTo);
