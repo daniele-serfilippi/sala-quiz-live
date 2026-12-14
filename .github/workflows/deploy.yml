@@ -3,8 +3,13 @@
 #  2. build the frontend and publish it on GitHub Pages
 #
 # Repository settings needed (Settings -> Secrets and variables -> Actions):
-#   variables: SUPABASE_URL, SUPABASE_ANON_KEY (public values), SUPABASE_PROJECT_REF
-#   secrets:   SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD
+#   variables: SUPABASE_URL, SUPABASE_ANON_KEY (public values), SUPABASE_PROJECT_REF,
+#              SUPABASE_POOLER_HOST (Dashboard -> Connect -> Session pooler host)
+#   secrets:   SUPABASE_DB_PASSWORD
+#
+# Migrations go straight to Postgres through the session pooler (GitHub runners
+# have no IPv6, so the direct db.<ref>.supabase.co host is unreachable). No
+# Supabase access token is needed.
 name: Deploy
 
 on:
@@ -31,11 +36,13 @@ jobs:
           version: 3.6.0
       - name: Apply database migrations
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
         run: |
-          supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
-          supabase db push --remote --yes
+          pw=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["DB_PASSWORD"], safe=""))')
+          echo "::add-mask::$pw"
+          supabase db push --yes --db-url "postgresql://postgres.${PROJECT_REF}:${pw}@${POOLER_HOST}:5432/postgres"
 
   build:
     needs: migrate

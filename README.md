@@ -62,8 +62,12 @@ GitHub Actions (`.github/workflows/`):
 - `test.yml`: on pull requests, runs the rule tests against a fresh local Supabase, plus typecheck and build.
 - `keepalive.yml`: every 3 days, keeps the free Supabase project from pausing.
 
-Repository settings: variables `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`;
-secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`. Pages source: "GitHub Actions".
+Repository settings: variables `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`,
+`SUPABASE_POOLER_HOST`; secret `SUPABASE_DB_PASSWORD`. Pages source: "GitHub Actions".
+
+Admins: owner emails live only in the database (`update public.app_config set owner_emails = ...`
+in the Supabase SQL editor), never in this public repo. An owner email becomes admin on sign-in;
+the owner can promote other signed-up users from the "Utenti" tab.
 
 ## Free-plan limits to keep in mind
 
