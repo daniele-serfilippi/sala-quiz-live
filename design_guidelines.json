@@ -1,0 +1,218 @@
+{
+  "theme": "light",
+  "archetype": "ARCHETYPE 3: PASTEL & SOFT + WARM EDUCATIONAL (Joyful, Clean, Approachable)",
+  "design_narrative": "A warm, joyful, educational live quiz platform inspired by wholesome animated community learning. Tailored for Italian Kingdom Hall maintenance workshops with brand 'ELE SOFÌA'. Combines rounded friendly geometry, crisp high-contrast cards, recognizable color-coded ABCD buttons (Red/Blue/Yellow/Green), playful micro-animations, and high-visibility big-screen projector typography.",
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "font_family_mono": "Geist Mono, monospace",
+    "css_font_imports": [
+      "@import \"@fontsource-variable/outfit\";",
+      "@import \"@fontsource-variable/plus-jakarta-sans\";",
+      "@import \"@fontsource-variable/geist-mono\";"
+    ],
+    "scale_px": {
+      "display": 60,
+      "h1": 48,
+      "h2": 36,
+      "h3": 24,
+      "body": 16,
+      "caption": 14
+    },
+    "rules": {
+      "headings": "font-heading font-bold tracking-tight text-slate-900 leading-tight",
+      "body": "font-sans text-base text-slate-700 leading-relaxed",
+      "badges_labels": "uppercase font-semibold tracking-wider text-xs",
+      "timer_big_screen": "font-mono font-black text-6xl md:text-8xl tracking-tight"
+    }
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "brand_primary": "#0284C7",
+          "brand_accent": "#F59E0B",
+          "success": "#16A34A",
+          "error": "#DC2626"
+        }
+      },
+      {
+        "name": "card_panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "hover_border": "#CBD5E1",
+          "link": "#0284C7"
+        }
+      },
+      {
+        "name": "brand_header",
+        "kind": "glass",
+        "contrast_against": "#0F172A",
+        "guarantee": "backdrop-blur-xl bg-white/85 border-b border-sky-100/80 shadow-sm",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569"
+      },
+      {
+        "name": "big_screen_projector",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "accent_glow": "#38BDF8",
+          "timer_urgent": "#EF4444",
+          "timer_normal": "#FACC15",
+          "success": "#22C55E"
+        }
+      },
+      {
+        "name": "button_option_a",
+        "kind": "solid",
+        "bg": "#EF4444",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#FEE2E2",
+        "roles": {
+          "hover": "#DC2626",
+          "active": "#B91C1C",
+          "pill_border": "#FCA5A5"
+        }
+      },
+      {
+        "name": "button_option_b",
+        "kind": "solid",
+        "bg": "#2563EB",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#DBEAFE",
+        "roles": {
+          "hover": "#1D4ED8",
+          "active": "#1E40AF",
+          "pill_border": "#93C5FD"
+        }
+      },
+      {
+        "name": "button_option_c",
+        "kind": "solid",
+        "bg": "#EAB308",
+        "on_bg": "#422006",
+        "on_bg_muted": "#713F12",
+        "roles": {
+          "hover": "#CA8A04",
+          "active": "#A16207",
+          "pill_border": "#FDE047"
+        }
+      },
+      {
+        "name": "button_option_d",
+        "kind": "solid",
+        "bg": "#16A34A",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#DCFCE7",
+        "roles": {
+          "hover": "#15803D",
+          "active": "#166534",
+          "pill_border": "#86EFAC"
+        }
+      },
+      {
+        "name": "pill_badge_warm",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309"
+      },
+      {
+        "name": "pill_badge_sky",
+        "kind": "solid",
+        "bg": "#E0F2FE",
+        "on_bg": "#0369A1",
+        "on_bg_muted": "#075985"
+      }
+    ],
+    "accent": "#0284C7",
+    "on_accent": "#FFFFFF"
+  },
+  "entry_surfaces": {
+    "/": "warm hero with ELE SOFÌA badge left + quick action cards (Partecipa mobile / Schermo TV / Admin) right",
+    "/partecipa": "fullscreen mobile-first voting controller with top status pill + 4 giant ABCD quadrant touch buttons",
+    "/schermo": "high-visibility 16:9 big-screen projector layout — prominent question header, timer ring, 4 answer cards and live responder meter",
+    "/admin": "organized workspace — session bar, live question controls, question editor tabs, media upload zone and stats modal",
+    "/admin/login": "branded centered warm card — ELE SOFÌA banner, Clerk/Google/Email login toggle, safe return link"
+  },
+  "navigation": {
+    "header_style": "Crystal glass top bar with sticky z-50, logo badge 'ELE SOFÌA', subtitle 'Programma di manutenzione delle sale del regno', quick links (Home, Partecipa Mobile, Schermo TV, Pannello Admin), and quick session status badge",
+    "mobile_nav": "Clean responsive drawer and bottom bar for phone orientation"
+  },
+  "layouts_and_grids": {
+    "home_page": {
+      "hero_grid": "grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-10",
+      "hero_left": "lg:col-span-7 flex flex-col gap-6",
+      "hero_right": "lg:col-span-5 grid grid-cols-1 gap-4",
+      "feature_bento": "grid grid-cols-1 md:grid-cols-3 gap-6 pt-10"
+    },
+    "partecipa_page": {
+      "container": "min-h-dvh flex flex-col justify-between p-4 bg-slate-50 max-w-md mx-auto select-none",
+      "header_status": "flex items-center justify-between p-3 bg-white rounded-2xl shadow-sm border border-slate-200",
+      "button_grid": "grid grid-cols-2 gap-4 flex-1 my-4 min-h-[360px]",
+      "option_button_style": "flex flex-col items-center justify-center p-6 rounded-3xl text-3xl font-black shadow-lg transition-transform active:scale-95 text-white"
+    },
+    "schermo_page": {
+      "container": "min-h-screen bg-slate-950 text-slate-100 flex flex-col p-6 lg:p-10 justify-between",
+      "top_bar": "flex items-center justify-between border-b border-slate-800 pb-4",
+      "question_box": "my-auto max-w-6xl mx-auto w-full text-center py-6",
+      "answers_grid": "grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto",
+      "results_chart_container": "bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-5xl mx-auto w-full shadow-2xl"
+    },
+    "admin_dashboard": {
+      "container": "max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8",
+      "control_ribbon": "bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4",
+      "question_list_grid": "grid grid-cols-1 lg:grid-cols-3 gap-6",
+      "question_editor_panel": "lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6"
+    }
+  },
+  "motion": {
+    "engine": "motion/react",
+    "hover_interactions": "transition-transform duration-200 ease-out hover:-translate-y-1 hover:shadow-md",
+    "timer_tick_animation": "animate-pulse on remaining 5 seconds",
+    "answer_select_pop": "scale-105 ring-4 ring-offset-2 duration-150",
+    "results_reveal": "staggered bar chart growth with Spring easing",
+    "confetti_final": "cheerful light floating celebration confetti without lag"
+  },
+  "media_and_assets": {
+    "brand_name": "ELE SOFÌA",
+    "app_title": "Programma di manutenzione delle sale del regno",
+    "custom_brand_illustration_slot": {
+      "description": "Admin configurable logo & welcome banner illustration placeholder. Shows friendly placeholder if not uploaded.",
+      "recommended_image": "https://images.unsplash.com/photo-1745045650344-fd019ababf92?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGNhcnRvb24lMjBpbGx1c3RyYXRpb24lMjBmcmllbmRseSUyMGVkdWNhdGlvbnxlbnwwfHx8fDE3OTY5MTgyNDN8MA&ixlib=rb-4.1.0&q=85"
+    },
+    "maintenance_tools_preview": {
+      "description": "Clean photo of maintenance tools and building care for educational question examples",
+      "image_url": "https://images.unsplash.com/photo-1581783898377-1c85bf937427?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxidWlsZGluZyUyMG1haW50ZW5hbmNlJTIwdG9vbHMlMjByZXBhaXIlMjBjbGVhbnxlbnwwfHx8fDE3OTY5MTgyNDJ8MA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "accessibility": {
+    "apca_contrast": "All text tokens meet 4.5:1 on light and dark backgrounds. Option letter buttons (A, B, C, D) have distinct shapes/icons + high contrast typography so color-blind participants can differentiate easily (Red Triangle/A, Blue Circle/B, Yellow Diamond/C, Green Square/D).",
+    "screen_reader": "Aria labels on timer, answer pads, live counter, and control buttons.",
+    "keyboard_navigation": "Keys 1-4 / A-D can trigger answer selection on mobile/web.",
+    "data_testids": "data-testid attributes added on all critical elements (data-testid='btn-option-a', data-testid='timer-display', data-testid='admin-start-session', etc.)"
+  },
+  "instructions_to_main_agent": [
+    "1. Italian Language (it-IT): All UI text, tooltips, buttons, instructions, and seed questions must be in Italian.",
+    "2. 3 Main Key Views to implement in React:",
+    "   - Mobile participant page at route `/partecipa`: Minimalist voting controller with massive 4 ABCD colored buttons, vibration/feedback on click, lock state after voting, timer indicator, and automatic reset when next question is broadcast.",
+    "   - Big Screen Projector view at route `/schermo`: Optimized for 1080p/4K TVs in Kingdom Halls. Huge readable question text, media player (image/video), 30s countdown circle, real-time live participant tally, and post-question Recharts results (bar chart of A/B/C/D breakdown + correct answer highlight). Encouraging celebration screen at the end with group total score (no individual shaming).",
+    "   - Admin Dashboard at route `/admin`: Live session controller (Avvia Quiz, Prossima Domanda, Termina Timer, Mostra Risultati), Question Editor (CRUD for 10+ questions with text, 4 choices, correct answer, image/video attachment), QR Code generator/print layout, Admin delegation list, and Media Uploads manager.",
+    "3. Realtime sync: Use lightweight polling/WebSocket or React Query smart polling (1s interval during active question) to synchronize timer, current question index, and participant answers cleanly across backend and clients.",
+    "4. QR Code & Printable card: Include a quick printable modal with the QR code linking to `/partecipa` and instructions for participants.",
+    "5. Seed Data: Seed at least 10 realistic Kingdom Hall maintenance questions in Italian (e.g., pulizia filtri condizionatori, controllo estintori semestrale, pulizia grondaie, sicurezza scale e DPI, manutenzione impianto audio/video, etc.).",
+    "6. Do not copy copyrighted JW characters directly — use cheerful clean educational vector styling with customizable logo upload slots."
+  ]
+}
