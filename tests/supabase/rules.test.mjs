@@ -159,24 +159,26 @@ test("live flow: hidden answer, open/closed, duplicates, results, expiry, summar
 });
 
 test("realtime: phones are notified of state changes", async () => {
-  const got = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("no realtime message")), 10000);
-    const ch = phone1.channel("t").on("postgres_changes", { event: "UPDATE", schema: "public", table: "live_signal" }, () => {
-      clearTimeout(timer);
-      phone1.removeChannel(ch);
-      resolve(true);
-    });
-    let started = false;
-    ch.subscribe(async (status) => {
-      if (status === "SUBSCRIBED" && !started) {
-        started = true;
-        await new Promise((r) => setTimeout(r, 500));
-        await rpc(owner, "live_start", { p_quiz: quizId });
-      }
-    });
-  });
-  assert.equal(await got, true);
-  await rpc(owner, "live_end");
+  // Right after the stack starts, Realtime can report SUBSCRIBED a few seconds before it streams
+  // changes, so keep making state changes until one arrives (the app re-reads on connect anyway).
+  let received = false;
+  let subscribed = false;
+  const ch = phone1.channel("t")
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "live_signal" }, () => { received = true; })
+    .subscribe((status) => { if (status === "SUBSCRIBED") subscribed = true; });
+  try {
+    const deadline = Date.now() + 25000;
+    while (!subscribed && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
+    assert.ok(subscribed, "realtime channel never subscribed");
+    while (!received && Date.now() < deadline) {
+      await rpc(owner, "live_start", { p_quiz: quizId });
+      for (let i = 0; i < 10 && !received; i++) await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.ok(received, "no realtime message within 25 s");
+  } finally {
+    await phone1.removeChannel(ch);
+    await rpc(owner, "live_end");
+  }
 });
 
 test("roles: owner protected, last admin kept, members promotable", async () => {

@@ -35,4 +35,4 @@ jobs:
       - name: Database rule tests
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=' | sed 's/^API_URL/export SUPABASE_URL/; s/^ANON_KEY/export SUPABASE_ANON_KEY/')"
-          node --test --test-force-exit --test-timeout=30000 tests/supabase/rules.test.mjs
+          node --test --test-force-exit --test-timeout=40000 tests/supabase/rules.test.mjs
