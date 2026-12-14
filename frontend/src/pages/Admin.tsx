@@ -1,27 +1,28 @@
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Show, UserButton, useAuth } from "@clerk/react";
-import { Radio, ListChecks, QrCode, Images, UserCog, Home as HomeIcon, ShieldAlert } from "lucide-react";
+import { Radio, ListChecks, QrCode, Images, UserCog, Home as HomeIcon, ShieldAlert, LogOut } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandLogo } from "@/components/quiz/Brand";
 import { LivePanel } from "@/components/admin/LivePanel";
 import { QuizEditor } from "@/components/admin/QuizEditor";
 import { MediaPanel, QrPanel, UsersPanel } from "@/components/admin/Panels";
-import { apiGet } from "@/lib/api";
-import type { Me } from "@/lib/types";
+import { getMe } from "@/lib/api";
+import { endSession, useAdminSession } from "@/lib/session";
 
 export default function Admin() {
+  const auth = useAdminSession();
+  if (auth.loading) return <div className="min-h-dvh grid place-items-center text-muted-foreground" data-testid="auth-loading">Caricamento…</div>;
+  if (!auth.session) return <Navigate to="/sign-in" replace />;
   return (
     <>
-      <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
-      <Show when="signed-in"><AdminGate /></Show>
+      <AdminGate userId={auth.session.user.id} email={auth.session.user.email ?? ""} />
       <Toaster richColors />
     </>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, email }: { children: React.ReactNode; email: string }) {
   return (
     <div className="min-h-dvh bg-gradient-to-b from-sky-50/70 to-background">
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/85 border-b border-sky-100/80 shadow-sm">
@@ -32,7 +33,10 @@ function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-3">
             <Link to="/" className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 transition-colors" aria-label="Homepage" data-testid="admin-home-link"><HomeIcon className="h-5 w-5" /></Link>
-            <UserButton />
+            <span className="hidden sm:inline text-sm text-slate-500" data-testid="admin-user-email">{email}</span>
+            <button type="button" onClick={() => endSession()} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors" data-testid="admin-sign-out">
+              <LogOut className="h-4 w-4" /> Esci
+            </button>
           </div>
         </div>
       </header>
@@ -41,13 +45,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function AdminGate() {
-  const { userId } = useAuth();
-  const me = useQuery({ queryKey: ["me", userId], queryFn: () => apiGet<Me>("/me"), enabled: Boolean(userId) });
+function AdminGate({ userId, email }: { userId: string; email: string }) {
+  const me = useQuery({ queryKey: ["me", userId], queryFn: getMe });
 
   if (me.isLoading || !me.data) {
     return (
-      <Shell>
+      <Shell email={email}>
         <div className="py-24 text-center text-slate-500" data-testid="admin-loading">
           {me.isError ? "Impossibile verificare l'accesso. Ricarica la pagina." : "Verifica dell'accesso…"}
         </div>
@@ -56,7 +59,7 @@ function AdminGate() {
   }
   if (me.data.role !== "admin") {
     return (
-      <Shell>
+      <Shell email={email}>
         <div className="max-w-lg mx-auto mt-16 rounded-3xl bg-white border border-slate-200 p-10 text-center shadow-sm space-y-4" data-testid="admin-not-allowed">
           <ShieldAlert className="h-12 w-12 mx-auto text-amber-500" />
           <h1 className="text-2xl font-black">Accesso non ancora autorizzato</h1>
@@ -68,7 +71,7 @@ function AdminGate() {
     );
   }
   return (
-    <Shell>
+    <Shell email={email}>
       <Tabs defaultValue="live" className="space-y-6">
         <TabsList className="flex flex-wrap h-auto gap-1 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm w-full sm:w-auto">
           <TabsTrigger value="live" className="px-4 py-2 rounded-xl" data-testid="admin-tab-live"><Radio className="h-4 w-4" /> Regia live</TabsTrigger>

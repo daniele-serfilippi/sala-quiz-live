@@ -7,9 +7,9 @@ import { Printer, Copy, Upload, Trash2, Loader2, Image as ImageIcon, Video, Crow
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { apiDelete, apiGet, apiPatch, apiPut, apiUpload, errorMessage, mediaUrl } from "@/lib/api";
+import { deleteMedia, errorMessage, listMedia, listUsers, mediaUrl, saveSettings, setRole as setUserRole, uploadMedia } from "@/lib/api";
 import { DEFAULT_SITE_TITLE, participateUrl, useSettings } from "@/lib/live";
-import type { MediaRecord, Settings, UserRow, UsersList } from "@/lib/types";
+import type { MediaRecord, Settings, UsersList } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function QrPanel() {
@@ -39,25 +39,25 @@ export function QrPanel() {
 export function MediaPanel() {
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const media = useQuery({ queryKey: ["media"], queryFn: () => apiGet<MediaRecord[]>("/media") });
+  const media = useQuery<MediaRecord[]>({ queryKey: ["media"], queryFn: listMedia });
   const settings = useSettings();
   const s: Settings = settings.data ?? { logo_media_id: null, banner_media_id: null, site_title: DEFAULT_SITE_TITLE };
   const [siteTitle, setSiteTitle] = useState(s.site_title);
   useEffect(() => setSiteTitle(s.site_title), [s.site_title]);
 
   const upload = useMutation({
-    mutationFn: (f: File) => apiUpload<MediaRecord>("/media", f),
+    mutationFn: (f: File) => uploadMedia(f),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["media"] }); toast.success("File caricato"); },
     onError: (e) => toast.error(errorMessage(e, "Caricamento non riuscito")),
     onSettled: () => { if (fileRef.current) fileRef.current.value = ""; },
   });
   const remove = useMutation({
-    mutationFn: (id: string) => apiDelete<{ ok: boolean }>(`/media/${id}`),
+    mutationFn: (id: string) => deleteMedia(id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["media"] }); toast.success("File rimosso"); },
     onError: (e) => toast.error(errorMessage(e)),
   });
   const save = useMutation({
-    mutationFn: (body: Settings) => apiPut<Settings>("/settings", body),
+    mutationFn: (body: Settings) => saveSettings(body),
     onSuccess: (data) => { qc.setQueryData(["settings"], data); toast.success("Impostazioni aggiornate"); },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -127,9 +127,9 @@ const ROLE_LABEL: Record<string, string> = { admin: "Amministratore", member: "S
 
 export function UsersPanel({ meId }: { meId: string }) {
   const qc = useQueryClient();
-  const users = useQuery({ queryKey: ["users"], queryFn: () => apiGet<UsersList>("/users") });
+  const users = useQuery<UsersList>({ queryKey: ["users"], queryFn: listUsers });
   const setRole = useMutation({
-    mutationFn: ({ id, role }: { id: string; role: string }) => apiPatch<UserRow>(`/users/${id}/role`, { role }),
+    mutationFn: ({ id, role }: { id: string; role: string }) => setUserRole(id, role),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["users"] }); toast.success("Ruolo aggiornato"); },
     onError: (e) => toast.error(errorMessage(e)),
   });

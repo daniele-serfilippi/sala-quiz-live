@@ -1,0 +1,20 @@
+# Supabase pauses free projects after 7 days without activity. Read the live state every
+# 3 days so the project stays awake. (GitHub turns scheduled workflows off after 60 days
+# without commits: re-enable it from the Actions tab if that happens.)
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call live_state
+        run: |
+          curl -fsS -X POST "${{ vars.SUPABASE_URL }}/rest/v1/rpc/live_state" \
+            -H "apikey: ${{ vars.SUPABASE_ANON_KEY }}" -H "Content-Type: application/json" -d '{}' > /dev/null

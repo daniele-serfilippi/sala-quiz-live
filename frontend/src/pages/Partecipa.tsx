@@ -7,7 +7,7 @@ import { BrandLogo } from "@/components/quiz/Brand";
 import { OPTION_STYLES, OptionShape } from "@/components/quiz/options";
 import { QuestionMedia } from "@/components/quiz/QuestionMedia";
 import { Toaster } from "@/components/ui/sonner";
-import { ApiError, apiPost, errorMessage } from "@/lib/api";
+import { ApiError, errorMessage, submitAnswer } from "@/lib/api";
 import { DEVICE_QUERY_KEY, resetDeviceId, useDeviceId, useLiveState, useRemainingSeconds } from "@/lib/live";
 import { LETTERS, type AnswerIn, type Letter, type LiveState } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -97,7 +97,7 @@ export default function Partecipa() {
   const myPick = key ? picks[key] : undefined;
 
   const answer = useMutation({
-    mutationFn: (body: AnswerIn) => apiPost<{ ok: boolean }>("/live/answer", body),
+    mutationFn: (body: AnswerIn) => submitAnswer(body.session_id, body.index, body.choice),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["live", "device", deviceId] }),
     onError: (err) => {
       setPicks((p) => {
@@ -106,9 +106,8 @@ export default function Partecipa() {
         return next;
       });
       if (err instanceof ApiError && err.status === 403) {
-        // the stored anonymous id is no longer valid: get a new one
-        resetDeviceId();
-        qc.invalidateQueries({ queryKey: DEVICE_QUERY_KEY });
+        // the anonymous identity is no longer valid: get a new one
+        void resetDeviceId().then(() => qc.invalidateQueries({ queryKey: DEVICE_QUERY_KEY }));
       }
       toast.error(errorMessage(err, "Risposta non inviata, riprova"));
       qc.invalidateQueries({ queryKey: ["live", "device", deviceId] });

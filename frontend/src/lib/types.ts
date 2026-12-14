@@ -1,4 +1,4 @@
-// Hand-written mirrors of backend/models/quiz.py — keep in sync.
+// Shapes returned by the database functions in supabase/migrations — keep in sync.
 export type Letter = "A" | "B" | "C" | "D";
 export const LETTERS: Letter[] = ["A", "B", "C", "D"];
 
@@ -105,10 +105,6 @@ export interface UserRow {
   role: string;
   /** Main administrator: cannot be demoted. */
   is_owner: boolean;
-}
-
-export interface DeviceToken {
-  device_id: string;
 }
 
 export interface UsersList {

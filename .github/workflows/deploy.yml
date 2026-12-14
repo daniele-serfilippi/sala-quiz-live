@@ -1,0 +1,79 @@
+# Deploy on every push to main:
+#  1. apply new database migrations to the Supabase project (supabase/migrations)
+#  2. build the frontend and publish it on GitHub Pages
+#
+# Repository settings needed (Settings -> Secrets and variables -> Actions):
+#   variables: SUPABASE_URL, SUPABASE_ANON_KEY (public values), SUPABASE_PROJECT_REF,
+#              SUPABASE_POOLER_HOST (Dashboard -> Connect -> Session pooler host)
+#   secrets:   SUPABASE_DB_PASSWORD
+#
+# Migrations go straight to Postgres through the session pooler (GitHub runners
+# have no IPv6, so the direct db.<ref>.supabase.co host is unreachable). No
+# Supabase access token is needed.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+      - name: Apply database migrations
+        env:
+          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          pw=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["DB_PASSWORD"], safe=""))')
+          echo "::add-mask::$pw"
+          supabase db push --yes --db-url "postgresql://postgres.${PROJECT_REF}:${pw}@${POOLER_HOST}:5432/postgres"
+
+  build:
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

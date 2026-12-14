@@ -8,8 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QuestionMedia } from "@/components/quiz/QuestionMedia";
 import { OPTION_STYLES } from "@/components/quiz/options";
-import { apiUpload, errorMessage } from "@/lib/api";
-import { LETTERS, type Letter, type MediaRecord, type MediaRef, type Question, type QuestionIn } from "@/lib/types";
+import { errorMessage, uploadMedia } from "@/lib/api";
+import { LETTERS, type Letter, type MediaRef, type Question, type QuestionIn } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const EMPTY: QuestionIn = { text: "", options: ["", "", "", ""], correct: "A", media: null, duration: 30 };
@@ -36,7 +36,7 @@ export function QuestionDialog({ open, onOpenChange, initial, onSave, saving }: 
   const upload = async (file: File) => {
     setUploading(true);
     try {
-      const rec = await apiUpload<MediaRecord>("/media", file);
+      const rec = await uploadMedia(file);
       const media: MediaRef = { id: rec.id, kind: rec.kind };
       setForm((f) => ({ ...f, media }));
       toast.success("File caricato");

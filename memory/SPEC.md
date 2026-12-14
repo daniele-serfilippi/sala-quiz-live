@@ -40,3 +40,12 @@ Correct answer is hidden (null) in public state until results. Clients poll /api
 
 ## Update — text size on phones
 - /partecipa has a "Dimensione testo" picker (testids `text-size-normal|large|xlarge`, aria-pressed) under the header. Choice saved in localStorage `sala-text-size`; applied as CSS zoom 1 / 1.2 / 1.4 on the quiz area (`participant-main`), so question, image, answers and results grow together. When enlarged, the answer's shape icon is hidden and the letter badge is smaller to keep lines wide.
+
+## Update — moved to GitHub Pages + Supabase (Dec 2026)
+- No FastAPI/Mongo/Clerk/Emergent storage any more. Frontend on GitHub Pages (base `/sala-quiz-live/`, `404.html` = SPA fallback); data, rules, auth, files and realtime on Supabase. Schema and all logic: `supabase/migrations/`.
+- Former routes are Postgres functions (`live_state`, `submit_answer`, `live_start|timer|close|next|finish|end`, `add|update|delete|move_question`, `duplicate_quiz`, `list_users`, `set_role`, `my_profile`); quizzes/media/settings are tables with RLS (admin-only writes, settings public read). Frontend wrappers in `frontend/src/lib/api.ts`; errors carry the old HTTP status in the Postgres `hint`.
+- Server clock unchanged: expired questions close on the next `live_state()` read; clients refetch exactly when their countdown ends.
+- Phones: Supabase anonymous sign-in replaces the HMAC device id and in-memory IP limiter (one answer per device per question, max 150 per question; anonymous sign-ins per IP set in Supabase auth rate limits).
+- Live sync: Realtime on the public `live_signal` row (version only) + refetch fallback (phones 10 s, TV/admin 2 s) instead of 1 s polling.
+- Admin auth: Supabase email + password (`/sign-in`, `/sign-up`). Owner = `app_config.owner_emails` (set per environment, not in git): admin on first verified sign-in, cannot be demoted.
+- Media: public Storage bucket `media`, object name = media id; delete removes the object (URL stops working) and soft-deletes the row.
